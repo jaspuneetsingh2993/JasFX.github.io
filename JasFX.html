@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaspuneet Singh — Game VFX Artist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060608;
+    --surface: #0d0d12;
+    --accent1: #ff4d1a;
+    --accent2: #00d4ff;
+    --glow1: rgba(255,77,26,0.6);
+    --glow2: rgba(0,212,255,0.5);
+    --text: #e8e4dc;
+    --muted: #7a7570;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent1);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, background 0.2s;
+    mix-blend-mode: screen;
+    box-shadow: 0 0 12px var(--glow1), 0 0 30px var(--glow1);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,77,26,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.2s, height 0.2s, opacity 0.2s;
+  }
+
+  /* Canvas */
+  #canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(6,6,8,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent1); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 36px;
+  }
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--accent2); }
+
+  .nav-social {
+    display: flex;
+    gap: 16px;
+  }
+  .nav-social a {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border: 1px solid rgba(122,117,112,0.3);
+    padding: 6px 14px;
+    transition: all 0.2s;
+  }
+  .nav-social a:hover {
+    border-color: var(--accent1);
+    color: var(--accent1);
+    box-shadow: 0 0 12px var(--glow1);
+  }
+
+  /* Hero */
+  #hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 1s 0.2s both;
+  }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 14rem);
+    line-height: 0.88;
+    letter-spacing: 0.01em;
+    animation: fadeUp 1s 0.4s both;
+    position: relative;
+  }
+  .hero-name .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232,228,220,0.25);
+    display: block;
+  }
+
+  .hero-title-bar {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    animation: fadeUp 1s 0.6s both;
+  }
+
+  .hero-title-bar .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--accent1);
+    box-shadow: 0 0 8px var(--glow1);
+  }
+
+  .hero-role {
+    font-size: 1.1rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    right: 48px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 1s 1s both;
+  }
+  .hero-scroll::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--accent1), transparent);
+    animation: lineGrow 1.5s 1.5s infinite;
+  }
+
+  @keyframes lineGrow {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,77,26,0.12), transparent 70%);
+    top: -100px; right: -100px;
+    animation-delay: 0s;
+  }
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08), transparent 70%);
+    bottom: 10%; left: -80px;
+    animation-delay: 4s;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, -30px); }
+  }
+
+  /* Sections */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* About */
+  #about {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--accent1);
+    box-shadow: 0 0 6px var(--glow1);
+  }
+
+  .about-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    line-height: 0.9;
+    margin-bottom: 32px;
+  }
+
+  .about-text {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: rgba(232,228,220,0.7);
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+  .about-text + .about-text { margin-top: 16px; }
+
+  .about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .stat {
+    border-left: 1px solid rgba(255,77,26,0.3);
+    padding-left: 24px;
+    position: relative;
+  }
+  .stat::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 1px;
+    height: 0;
+    background: var(--accent1);
+    box-shadow: 0 0 8px var(--glow1);
+    transition: height 1s ease;
+  }
+  .stat.visible::before { height: 100%; }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--accent1);
+    text-shadow: 0 0 30px var(--glow1);
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Skills */
+  #skills {
+    padding: 80px 48px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.04);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .skill-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--glow2);
+    transition: width 0.4s;
+  }
+  .skill-card:hover::after { width: 100%; }
+  .skill-card:hover { background: rgba(13,13,18,0.8); border-color: rgba(0,212,255,0.15); }
+
+  .skill-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    top: 12px; right: 16px;
+    line-height: 1;
+  }
+
+  .skill-icon {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+  }
+
+  .skill-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .skill-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* Projects */
+  #projects {
+    padding: 120px 48px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .projects-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+
+  .projects-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    line-height: 0.9;
+  }
+
+  .projects-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+  }
+
+  .project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .project-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 40px;
+    padding: 32px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+    overflow: hidden;
+  }
+  .project-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px; height: 0;
+    background: var(--accent1);
+    box-shadow: 0 0 12px var(--glow1);
+    transition: height 0.3s;
+  }
+  .project-item:hover::before { height: 100%; }
+  .project-item:hover { padding-left: 20px; }
+
+  .project-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+
+  .project-info { flex: 1; }
+
+  .project-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .project-item:hover .project-name { color: var(--accent1); }
+
+  .project-tags {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid rgba(122,117,112,0.25);
+    padding: 3px 10px;
+  }
+
+  .project-arrow {
+    font-size: 1.4rem;
+    color: var(--muted);
+    transition: all 0.3s;
+    opacity: 0;
+  }
+  .project-item:hover .project-arrow {
+    color: var(--accent1);
+    opacity: 1;
+    transform: translateX(4px);
+  }
+
+  /* Contact */
+  #contact {
+    padding: 120px 48px 80px;
+    max-width: 1300px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+
+  .contact-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 10rem);
+    line-height: 0.85;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .contact-heading span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,77,26,0.4);
+  }
+
+  .contact-email {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,212,255,0.3);
+    padding-bottom: 4px;
+    transition: all 0.2s;
+  }
+  .contact-email:hover {
+    color: var(--text);
+    border-color: var(--text);
+    text-shadow: 0 0 20px var(--glow2);
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 48px;
+  }
+
+  .contact-link {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid rgba(122,117,112,0.2);
+    padding: 14px 36px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-link::before {
+    content: '';
+    position: absolute;
+    left: -100%; top: 0;
+    width: 100%; height: 100%;
+    background: var(--accent1);
+    transition: left 0.3s;
+    z-index: -1;
+  }
+  .contact-link:hover::before { left: 0; }
+  .contact-link:hover {
+    color: #060608;
+    border-color: var(--accent1);
+    box-shadow: 0 0 20px var(--glow1);
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 32px 48px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  .footer-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent1);
+    box-shadow: 0 0 8px var(--glow1);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Noise overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    nav ul, .nav-social { display: none; }
+    #hero { padding: 0 24px 60px; }
+    #about { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
+    .skills-grid { grid-template-columns: repeat(2,1fr); }
+    #skills, #projects, #contact { padding-left: 24px; padding-right: 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; }
+    .project-item { grid-template-columns: 1fr auto; }
+    .project-year { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<canvas id="canvas"></canvas>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav>
+  <a href="#" class="nav-logo">JAS<span>.</span>FX</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-social">
+    <a href="https://www.linkedin.com/in/jaspuneet-singh-b539a5148" target="_blank">LinkedIn</a>
+    <a href="https://jaspuneetsingh.artstation.com" target="_blank">ArtStation</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-tag">Portfolio — Game VFX Artist</div>
+  <h1 class="hero-name">
+    Jaspuneet<span class="line2">Singh</span>
+  </h1>
+  <div class="hero-title-bar">
+    <div class="divider"></div>
+    <span class="hero-role">Real-Time VFX · 4+ Years · Gaming Industry</span>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<section id="about">
+  <div class="reveal">
+    <div class="section-label">About Me</div>
+    <h2 class="about-heading">Crafting<br>Reality<br>From Chaos</h2>
+    <p class="about-text">
+      I am an experienced Visual Effects Artist with over four years in the gaming industry — bringing worlds to life through fire, energy, impact and motion.
+    </p>
+    <p class="about-text" style="margin-top:16px;">
+      Certified Adobe Photoshop professional and Real-Time VFX Artist with a passion for pushing the limits of what particles and shaders can do. I keep a positive attitude and always seek opportunities to grow, learn, and leave my mark on every frame.
+    </p>
+  </div>
+  <div class="about-stats reveal">
+    <div class="stat">
+      <div class="stat-num">4+</div>
+      <div class="stat-label">Years in the Gaming Industry</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">AAA</div>
+      <div class="stat-label">Shipped Titles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Particles per Passion Project</div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-label reveal">Capabilities</div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-num">01</div>
+      <div class="skill-icon">🔥</div>
+      <div class="skill-title">Real-Time VFX</div>
+      <div class="skill-desc">GPU particle systems, shader graphs, and dynamic simulations optimized for real-time rendering pipelines.</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-num">02</div>
+      <div class="skill-icon">⚡</div>
+      <div class="skill-title">Unreal & Unity</div>
+      <div class="skill-desc">Niagara, Cascade, Shader Graph, VFX Graph — creating high-impact effects across industry-standard engines.</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-num">03</div>
+      <div class="skill-icon">🎨</div>
+      <div class="skill-title">Photoshop & Art Pipeline</div>
+      <div class="skill-desc">Adobe Certified professional. Texture art, sprite sheets, flipbook animations, and full art pipeline integration.</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-num">04</div>
+      <div class="skill-icon">🎮</div>
+      <div class="skill-title">Game Integration</div>
+      <div class="skill-desc">Scene setup, UI animation, tilemap systems, art optimisation, and compression for shipping-ready performance.</div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="projects-header reveal">
+    <div>
+      <div class="section-label" style="margin-bottom:16px;">Selected Work</div>
+      <h2 class="projects-heading">Projects</h2>
+    </div>
+    <div class="projects-count">04 / WORKS</div>
+  </div>
+
+  <div class="project-list">
+    <div class="project-item reveal">
+      <div class="project-year">2023</div>
+      <div class="project-info">
+        <div class="project-name">VFX Showreel 2023</div>
+        <div class="project-tags">
+          <span class="tag">Real-Time VFX</span>
+          <span class="tag">Showreel</span>
+          <span class="tag">Personal</span>
+        </div>
+      </div>
+      <div class="project-arrow">→</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div class="project-year">2023</div>
+      <div class="project-info">
+        <div class="project-name">Mortal Kombat 1</div>
+        <div class="project-tags">
+          <span class="tag">AAA</span>
+          <span class="tag">Fighting</span>
+          <span class="tag">Unreal Engine</span>
+        </div>
+      </div>
+      <div class="project-arrow">→</div>
+    </div>
+
+    <a href="https://store.steampowered.com/app/924980/Trials_of_Mana/" target="_blank" style="text-decoration:none; color:inherit;">
+      <div class="project-item reveal">
+        <div class="project-year">2020</div>
+        <div class="project-info">
+          <div class="project-name">Trials of Mana</div>
+          <div class="project-tags">
+            <span class="tag">AAA</span>
+            <span class="tag">Action RPG</span>
+            <span class="tag">Remake</span>
+          </div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+    </a>
+
+    <div class="project-item reveal">
+      <div class="project-year">2021</div>
+      <div class="project-info">
+        <div class="project-name">VFX Showreel 2021</div>
+        <div class="project-tags">
+          <span class="tag">Real-Time VFX</span>
+          <span class="tag">Showreel</span>
+          <span class="tag">Personal</span>
+        </div>
+      </div>
+      <div class="project-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-heading reveal">
+    Let's<br><span>Create</span>
+  </div>
+  <a href="mailto:Jaspuneetsingh.2993@gmail.com" class="contact-email reveal">
+    Jaspuneetsingh.2993@gmail.com
+  </a>
+  <div class="contact-links reveal">
+    <a href="https://www.linkedin.com/in/jaspuneet-singh-b539a5148" target="_blank" class="contact-link">LinkedIn</a>
+    <a href="https://jaspuneetsingh.artstation.com" target="_blank" class="contact-link">ArtStation</a>
+    <a href="mailto:Jaspuneetsingh.2993@gmail.com" class="contact-link">Hire Me</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2024 Jaspuneet Singh — All rights reserved</div>
+  <div class="footer-badge">
+    <div class="badge-dot"></div>
+    Available for freelance & full-time
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  setTimeout(() => {
+    ring.style.left = mx + 'px';
+    ring.style.top = my + 'px';
+  }, 60);
+});
+document.querySelectorAll('a, button, .project-item, .skill-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    cursor.style.background = 'var(--accent2)';
+    cursor.style.boxShadow = '0 0 20px rgba(0,212,255,0.7)';
+    ring.style.width = '60px'; ring.style.height = '60px';
+    ring.style.borderColor = 'rgba(0,212,255,0.3)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursor.style.background = 'var(--accent1)';
+    cursor.style.boxShadow = '0 0 12px rgba(255,77,26,0.6), 0 0 30px rgba(255,77,26,0.6)';
+    ring.style.width = '40px'; ring.style.height = '40px';
+    ring.style.borderColor = 'rgba(255,77,26,0.4)';
+  });
+});
+
+// Particle canvas
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H : H + 10;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedY = -(Math.random() * 0.6 + 0.15);
+    this.speedX = (Math.random() - 0.5) * 0.25;
+    this.life = 1;
+    this.decay = Math.random() * 0.003 + 0.001;
+    this.type = Math.random() < 0.65 ? 'ember' : 'spark';
+    this.hue = this.type === 'ember' ? Math.random() * 40 + 10 : 190 + Math.random() * 30;
+    this.sat = 100; this.light = this.type === 'ember' ? 60 : 75;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.speedX += (Math.random() - 0.5) * 0.02;
+    this.life -= this.decay;
+    if (this.life <= 0 || this.y < -10) this.reset(false);
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.life) * 0.6;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = `hsla(${this.hue},${this.sat}%,${this.light}%,0.8)`;
+    ctx.fillStyle = `hsla(${this.hue},${this.sat}%,${this.light}%,1)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const particles = Array.from({ length: 120 }, () => new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => {
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.stat').forEach(s => s.classList.add('visible'));
+      }, 100);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
